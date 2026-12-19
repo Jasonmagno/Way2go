@@ -110,10 +110,16 @@
     .result h3 { margin: 0; font-size: 15px; }
     .status { padding: 5px 8px; color: #28644f; background: #e3f0e9; border-radius: 99px; font-size: 10px; font-weight: 800; white-space: nowrap; }
     .result-route { margin: 14px 0 0; padding: 0; list-style: none; }
-    .result-route li { position: relative; display: flex; gap: 10px; padding: 0 0 13px; color: #505b5b; font-size: 12px; line-height: 1.5; }
+    .result-route li { position: relative; display: flex; gap: 10px; padding: 0 0 15px; color: #505b5b; font-size: 12px; line-height: 1.5; }
     .result-route li:last-child { padding-bottom: 0; }
-    .result-route li:not(:last-child)::after { position: absolute; top: 17px; left: 6px; height: calc(100% - 12px); border-left: 1px dashed #b9c9bd; content: ""; }
-    .route-dot { z-index: 1; flex: 0 0 13px; height: 13px; margin-top: 2px; background: var(--green); border: 3px solid #d9e8de; border-radius: 50%; }
+    .result-route li:not(:last-child)::after { position: absolute; top: 19px; left: 6px; height: calc(100% - 12px); border-left: 1px dashed #b9c9bd; content: ""; }
+    .route-dot { z-index: 1; flex: 0 0 13px; height: 13px; margin-top: 3px; background: var(--green); border: 3px solid #d9e8de; border-radius: 50%; }
+    .route-instruction { display: grid; gap: 3px; }
+    .route-kind { color: #28644f; font-size: 10px; font-weight: 850; letter-spacing: .45px; }
+    .fare-note { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; margin-top: 16px; padding: 12px; background: #fff; border: 1px solid #e6e8e4; border-radius: 10px; }
+    .fare-note span { color: #59645f; font-size: 12px; font-weight: 700; }
+    .fare-note strong { color: #6a4b20; font-size: 12px; }
+    .fare-note p { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
     .result-foot { margin: 13px 0 0; color: #68736f; font-size: 11px; line-height: 1.55; }
 
     .section { padding: 82px 0; }
@@ -247,6 +253,11 @@
               <span class="status">Sample route</span>
             </div>
             <ol class="result-route" id="route-steps"></ol>
+            <div class="fare-note">
+              <span>Fare information</span>
+              <strong>Not verified</strong>
+              <p>Ask the driver or conductor for the current fare before boarding.</p>
+            </div>
             <p class="result-foot">This is sample guidance, not live navigation. Check local service information before travelling. Fares and live arrival times are not included.</p>
           </section>
         </form>
@@ -335,27 +346,35 @@
 
     const sampleRoutes = {
       bgc: [
-        "From Guadalupe MRT Station, walk to find a jeepney bound for C5 / Bicutan.",
-        "Ride the jeepney and get off at Market! Market! in BGC."
+        { kind: "WALK TO TRANSFER", text: "From Guadalupe MRT Station, walk to the jeepney boarding point for C5 / Bicutan. Confirm the boarding point locally." },
+        { kind: "BOARD JEEPNEY", text: "Board a jeepney marked C5 / Bicutan. Confirm its destination with the driver before boarding." },
+        { kind: "GET OFF", text: "Alight at Market! Market! in BGC." }
       ],
       mckinley: [
-        "From Guadalupe MRT Station, walk to find a jeepney bound for C5 / Bicutan.",
-        "Ride the jeepney and get off at Shell C5.",
-        "Walk to the overpass to reach McKinley Hill."
+        { kind: "WALK TO TRANSFER", text: "From Guadalupe MRT Station, walk to the jeepney boarding point for C5 / Bicutan. Confirm the boarding point locally." },
+        { kind: "BOARD JEEPNEY", text: "Board a jeepney marked C5 / Bicutan. Confirm its destination with the driver before boarding." },
+        { kind: "GET OFF", text: "Alight at Shell C5." },
+        { kind: "WALK", text: "Use the C5 overpass to continue toward McKinley Hill." }
       ]
     };
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       resultTitle.textContent = `Directions to ${destination.selectedOptions[0].textContent}`;
-      steps.replaceChildren(...sampleRoutes[destination.value].map((instruction) => {
+      steps.replaceChildren(...sampleRoutes[destination.value].map(({ kind, text: instruction }) => {
         const item = document.createElement("li");
         const marker = document.createElement("span");
         marker.className = "route-dot";
         marker.setAttribute("aria-hidden", "true");
+        const content = document.createElement("span");
+        content.className = "route-instruction";
+        const label = document.createElement("span");
+        label.className = "route-kind";
+        label.textContent = kind;
         const text = document.createElement("span");
         text.textContent = instruction;
-        item.append(marker, text);
+        content.append(label, text);
+        item.append(marker, content);
         return item;
       }));
       result.hidden = false;
